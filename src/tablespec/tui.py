@@ -48,16 +48,16 @@ def load_umfs_from_path(path: Path) -> list[dict[str, Any]]:
     path = Path(path)
 
     if path.is_file() and path.suffix in {".yaml", ".yml"}:
-        with path.open() as f:
+        with path.open(encoding="utf-8") as f:
             data = yaml.load(f)
         if data and "columns" in data:
             data["_source_path"] = str(path)
             results.append(data)
     elif path.is_dir():
         # Look for YAML files that contain UMF data (have a 'columns' key)
-        for yaml_file in sorted(path.glob("*.yaml")):
+        for yaml_file in sorted(path.glob("*.yaml"), key=lambda path: path.parts):
             try:
-                with yaml_file.open() as f:
+                with yaml_file.open(encoding="utf-8") as f:
                     data = yaml.load(f)
                 if data and "columns" in data:
                     data["_source_path"] = str(yaml_file)
@@ -65,9 +65,9 @@ def load_umfs_from_path(path: Path) -> list[dict[str, Any]]:
             except Exception:
                 continue
         # Also support .yml extension
-        for yaml_file in sorted(path.glob("*.yml")):
+        for yaml_file in sorted(path.glob("*.yml"), key=lambda path: path.parts):
             try:
-                with yaml_file.open() as f:
+                with yaml_file.open(encoding="utf-8") as f:
                     data = yaml.load(f)
                 if data and "columns" in data:
                     data["_source_path"] = str(yaml_file)
@@ -394,7 +394,7 @@ class UMFExplorer(App):
         yaml.width = 100
 
         # Load existing file for round-trip preservation
-        with path.open() as f:
+        with path.open(encoding="utf-8") as f:
             existing = yaml.load(f)
 
         if existing is None:
@@ -407,5 +407,5 @@ class UMFExplorer(App):
                     existing["columns"][i]["description"] = col.get("description")
                     existing["columns"][i]["data_type"] = col.get("data_type")
 
-        with path.open("w") as f:
+        with path.open("w", encoding="utf-8") as f:
             yaml.dump(existing, f)

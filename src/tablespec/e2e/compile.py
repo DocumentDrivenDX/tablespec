@@ -67,7 +67,7 @@ if TYPE_CHECKING:
 def _write(path: Path, text: str) -> Path:
     """Create parents and write *text* to *path*; return it."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text)
+    path.write_text(text, encoding="utf-8")
     return path
 
 

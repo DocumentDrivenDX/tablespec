@@ -27,7 +27,7 @@ def load_survivorship(table_path: Path) -> dict[str, Any] | None:
     # If it's a file, assume it's compiled JSON tablespec
     if table_path.is_file():
         if table_path.suffix == ".json":
-            with open(table_path) as f:
+            with open(table_path, encoding="utf-8") as f:
                 umf_data = json.load(f)
             # Return derivations if present
             if "derivations" in umf_data:

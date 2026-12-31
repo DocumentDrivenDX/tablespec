@@ -32,7 +32,7 @@ class GXExpectationProcessor:
             with (
                 importlib.resources.files("tablespec.schemas")
                 .joinpath("gx_expectation_suite.schema.json")
-                .open() as f
+                .open(encoding="utf-8") as f
             ):
                 self.gx_schema = json.load(f)
         except (ImportError, FileNotFoundError, AttributeError):
@@ -49,7 +49,7 @@ class GXExpectationProcessor:
                     / "gx_expectation_suite.schema.json"
                 )
                 if schema_path.exists():
-                    with schema_path.open() as f:
+                    with schema_path.open(encoding="utf-8") as f:
                         self.gx_schema = json.load(f)
                 else:
                     raise FileNotFoundError

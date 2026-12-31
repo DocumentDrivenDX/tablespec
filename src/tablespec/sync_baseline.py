@@ -370,7 +370,7 @@ class BaselineSyncer:
         self.logger.info(f"Syncing pipeline: {pipeline_path.name}")
 
         results = {}
-        for table_path in sorted(pipeline_path.iterdir()):
+        for table_path in sorted(pipeline_path.iterdir(), key=lambda path: path.parts):
             if table_path.is_dir() and not table_path.name.startswith("."):
                 # Check if it's a table directory (has table.yaml or columns/)
                 if (table_path / "table.yaml").exists() or (
@@ -452,7 +452,9 @@ class BaselineSyncer:
                 canonical_by_column[col_name].append(exp)
 
         # Sync validations for each column
-        for column_file in sorted(columns_dir.glob("*.yaml")):
+        for column_file in sorted(
+            columns_dir.glob("*.yaml"), key=lambda path: path.parts
+        ):
             col_name = column_file.stem
             canonical_exps = canonical_by_column.get(col_name, [])
 

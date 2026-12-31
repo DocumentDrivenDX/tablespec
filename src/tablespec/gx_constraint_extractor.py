@@ -72,7 +72,7 @@ class GXConstraintExtractor:
             return None
 
         try:
-            with expectations_file.open() as f:
+            with expectations_file.open(encoding="utf-8") as f:
                 return yaml.safe_load(f)
         except Exception as e:
             self.logger.warning(f"Failed to load GX expectations for {table_name}: {e}")

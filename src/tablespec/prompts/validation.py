@@ -109,7 +109,7 @@ def generate_validation_prompt(umf_data: dict[str, Any]) -> str:
     schema_path = (
         Path(__file__).parent.parent / "schemas" / "gx_expectation_suite.schema.json"
     )
-    with schema_path.open() as f:
+    with schema_path.open(encoding="utf-8") as f:
         gx_schema = json.load(f)
 
     # Extract key schema information

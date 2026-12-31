@@ -387,9 +387,14 @@ def validate_pipeline(
         table_dirs = iter_table_dirs(pipeline_dir)
     else:
         table_dirs = sorted(
-            d
-            for d in pipeline_dir.iterdir()
-            if d.is_dir() and not d.name.startswith(".") and (d / "table.yaml").exists()
+            (
+                d
+                for d in pipeline_dir.iterdir()
+                if d.is_dir()
+                and not d.name.startswith(".")
+                and (d / "table.yaml").exists()
+            ),
+            key=lambda path: path.parts,
         )
 
     def key_for(table_dir: Path, name: str) -> str:

@@ -245,7 +245,9 @@ def _collect_sheet_aliases(
         return ([], False)
 
     sheet_names: set[str] = set()
-    for json_file in sorted(extraction_dir.rglob("*.json")):
+    for json_file in sorted(
+        extraction_dir.rglob("*.json"), key=lambda path: path.parts
+    ):
         if json_file.name.startswith("_"):
             continue
         sheet_names.add(json_file.stem)
@@ -280,7 +282,9 @@ def generate_filename_pattern_prompt(
     if isinstance(naming_input, Path):
         # Legacy: directory with .lookup.yaml files (Phase 1 output)
         for pattern in ["*File_Naming*.lookup.yaml", "*Naming_Standards*.lookup.yaml"]:
-            naming_files.extend(sorted(naming_input.glob(pattern)))
+            naming_files.extend(
+                sorted(naming_input.glob(pattern), key=lambda path: path.parts)
+            )
     elif isinstance(naming_input, list):
         # New: list of raw JSON files (Phase 0 output)
         naming_files = naming_input

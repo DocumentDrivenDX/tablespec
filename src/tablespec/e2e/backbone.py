@@ -336,7 +336,7 @@ class _SparkEngine(_BackboneEngine):
             has_meta = "_source_file" in df.columns
         else:
             if fmt is None:
-                header = csv_path.read_text().splitlines()[0].split(",")
+                header = csv_path.read_text(encoding="utf-8").splitlines()[0].split(",")
             elif fmt.header:
                 header, _rows = delimited_source_records(fmt, csv_path)
             else:  # headerless declared file: metadata can only be synthesized
@@ -422,7 +422,7 @@ class _SparkEngine(_BackboneEngine):
     def ingest(
         self, artifacts: CompiledArtifacts, table: str, batches: list[Path]
     ) -> tuple[Any, Any, CompiledSchema]:
-        sql = artifacts.table(table).ingest_sql.read_text()
+        sql = artifacts.table(table).ingest_sql.read_text(encoding="utf-8")
         # Derive the raw-load schema, projection order, table names, and decimal
         # scales from the COMPILED ingest SQL -- never the UMF snapshot. The
         # snapshot contributes ONLY the declared source shape (reader options).
@@ -576,7 +576,7 @@ class _DuckDBEngine(_BackboneEngine):
                 con.close()
             return
         elif fmt is None:
-            header = csv_path.read_text().splitlines()[0].split(",")
+            header = csv_path.read_text(encoding="utf-8").splitlines()[0].split(",")
             read_csv = f"read_csv_auto('{csv_path}', header=true, all_varchar=true)"
         else:
             delimiter = fmt.delimiter or "|"
@@ -665,6 +665,7 @@ class _DuckDBEngine(_BackboneEngine):
             capture_output=True,
             text=True,
             check=False,
+            encoding="utf-8",
         )
         if result.returncode != 0:
             raise AssertionError(
@@ -892,7 +893,7 @@ def _validate_stage(
     """
     from tablespec.validation.gx_executor import GXSuiteExecutor
 
-    expectations = json.loads(suite_path.read_text())
+    expectations = json.loads(suite_path.read_text(encoding="utf-8"))
     executor = GXSuiteExecutor(spark)
     result = executor.execute_staged(raw_df, ingested_df, expectations)
 
@@ -969,6 +970,7 @@ def _dbt_parse(
         capture_output=True,
         text=True,
         check=False,
+        encoding="utf-8",
     )
     manifest = project / "target" / "manifest.json"
     ok = result.returncode == 0 and manifest.exists()
@@ -994,7 +996,7 @@ def _run_gold_plan(artifacts: CompiledArtifacts) -> list[StageOutcome]:
     for name, ta in artifacts.tables.items():
         if ta.gold_plan_sql is None:
             continue
-        sql = ta.gold_plan_sql.read_text()
+        sql = ta.gold_plan_sql.read_text(encoding="utf-8")
         statements = split_sql_statements(sql)
         ok = bool(statements)
         out.append(
@@ -1043,7 +1045,7 @@ def _run_ldp(artifacts: CompiledArtifacts) -> list[StageOutcome]:
                 )
             )
             continue
-        body = dataset.read_text()
+        body = dataset.read_text(encoding="utf-8")
         # Structure invariant: the LDP dataset carries the shared cast SELECT body.
         has_select = "SELECT" in body.upper()
         out.append(

@@ -60,7 +60,9 @@ def read_domain_pack(path: Path) -> dict[str, Any]:
     from umf import read_json_value, schema_validator
 
     metadata = read_json_value(path.read_text(encoding="utf-8"))
-    schema = json.loads(Path(__file__).with_name("domain_pack.schema.json").read_text())
+    schema = json.loads(
+        Path(__file__).with_name("domain_pack.schema.json").read_text(encoding="utf-8")
+    )
     errors = list(schema_validator(schema).iter_errors(metadata))
     if errors:
         raise ValueError("Invalid UMF domain-pack metadata")

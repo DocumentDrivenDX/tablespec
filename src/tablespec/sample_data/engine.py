@@ -197,7 +197,7 @@ class SampleDataGenerator:
             return umf_files
 
         # Load tables using UMFLoader (supports both split format and JSON)
-        for item in sorted(tables_dir.iterdir()):
+        for item in sorted(tables_dir.iterdir(), key=lambda path: path.parts):
             # Skip hidden files, __pycache__, and non-table items
             if item.name.startswith(".") or item.name.startswith("__"):
                 continue

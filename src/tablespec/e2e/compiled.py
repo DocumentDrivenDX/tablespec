@@ -131,4 +131,4 @@ def parse_ingest_sql(ingest_sql: str, table: str) -> CompiledSchema:
 
 def load_compiled_schema(ingest_sql_path: Path, table: str) -> CompiledSchema:
     """Load + parse the compiled ingest SQL artifact at *ingest_sql_path*."""
-    return parse_ingest_sql(ingest_sql_path.read_text(), table)
+    return parse_ingest_sql(ingest_sql_path.read_text(encoding="utf-8"), table)

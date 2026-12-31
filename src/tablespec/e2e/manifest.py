@@ -254,14 +254,14 @@ class CompiledArtifacts:
     def write(self) -> Path:
         """Persist this manifest to ``manifest_path`` and return that path."""
         self.manifest_path.parent.mkdir(parents=True, exist_ok=True)
-        self.manifest_path.write_text(self.to_json())
+        self.manifest_path.write_text(self.to_json(), encoding="utf-8")
         return self.manifest_path
 
     @classmethod
     def load(cls, root: Path) -> CompiledArtifacts:
         """Load a manifest previously written under *root* (re-absolutizing paths)."""
         root = Path(root).resolve()
-        data = json.loads((root / MANIFEST_FILENAME).read_text())
+        data = json.loads((root / MANIFEST_FILENAME).read_text(encoding="utf-8"))
 
         def absolute(rel: str | None) -> Path | None:
             if rel is None:

@@ -30,7 +30,7 @@ def load_expectation_categories() -> dict[str, Any]:
     global _CATEGORIES_CACHE
     if _CATEGORIES_CACHE is None:
         categories_path = _get_schemas_dir() / "expectation_categories.json"
-        with categories_path.open() as f:
+        with categories_path.open(encoding="utf-8") as f:
             _CATEGORIES_CACHE = json.load(f)
     assert _CATEGORIES_CACHE is not None
     return _CATEGORIES_CACHE
@@ -47,7 +47,7 @@ def load_expectation_parameters() -> dict[str, Any]:
     global _PARAMETERS_CACHE
     if _PARAMETERS_CACHE is None:
         parameters_path = _get_schemas_dir() / "expectation_parameters.json"
-        with parameters_path.open() as f:
+        with parameters_path.open(encoding="utf-8") as f:
             _PARAMETERS_CACHE = json.load(f)
     assert _PARAMETERS_CACHE is not None
     return _PARAMETERS_CACHE
