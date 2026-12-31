@@ -104,11 +104,13 @@ def discover_umfs(root: Path) -> list[DiscoveredUmf]:
     root = Path(root).resolve()
 
     # Split dirs: the parent of every table.yaml.
-    candidates: list[Path] = sorted({p.parent for p in root.rglob("table.yaml")})
+    candidates: list[Path] = sorted(
+        {p.parent for p in root.rglob("table.yaml")}, key=lambda path: path.parts
+    )
     # JSON artifacts.
-    candidates += sorted(root.rglob("*.umf.json"))
+    candidates += sorted(root.rglob("*.umf.json"), key=lambda path: path.parts)
     # Whole-document YAML artifacts (compile-pipeline output).
-    candidates += sorted(root.rglob(f"*{UMF_YAML_SUFFIX}"))
+    candidates += sorted(root.rglob(f"*{UMF_YAML_SUFFIX}"), key=lambda path: path.parts)
 
     seen: set[tuple[str, str]] = set()
     discovered: list[DiscoveredUmf] = []

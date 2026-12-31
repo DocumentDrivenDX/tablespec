@@ -141,7 +141,7 @@ class MixedDataset(ImportedDataset):
                 destination = stage / (
                     "observed.json" if external else "generated.json"
                 )
-                destination.write_text(json.dumps(result))
+                destination.write_text(json.dumps(result), encoding="utf-8")
                 return destination
 
             generated_pack = subset(generated, False)

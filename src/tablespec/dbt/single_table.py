@@ -429,6 +429,6 @@ def generate_dbt_project(
         for rel, content in files.items():
             dest = base / rel
             dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_text(content)
+            dest.write_text(content, encoding="utf-8")
 
     return files

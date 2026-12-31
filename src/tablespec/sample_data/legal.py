@@ -59,7 +59,9 @@ LEGAL_NAMES = (
 )
 # Generated consumer snapshot. UMF spec/domain-packs/legal/pack.json owns pack
 # metadata and schemas; this module owns only executable fabricated generators.
-LEGAL_PACK = json.loads(Path(__file__).with_name("legal_pack.json").read_text())
+LEGAL_PACK = json.loads(
+    Path(__file__).with_name("legal_pack.json").read_text(encoding="utf-8")
+)
 LEGAL_TYPES = LEGAL_PACK["domain_types"]
 
 

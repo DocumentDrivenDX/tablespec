@@ -112,10 +112,13 @@ def _load_any_umf(path: Path) -> UMF:
 
 def _table_candidates(domain_dir: Path) -> list[Path]:
     candidates: list[Path] = sorted(
-        {p.parent for p in domain_dir.rglob(TABLE_FILENAME)}
+        {p.parent for p in domain_dir.rglob(TABLE_FILENAME)},
+        key=lambda path: path.parts,
     )
-    candidates += sorted(domain_dir.rglob("*.umf.json"))
-    candidates += sorted(domain_dir.rglob(f"*{UMF_YAML_SUFFIX}"))
+    candidates += sorted(domain_dir.rglob("*.umf.json"), key=lambda path: path.parts)
+    candidates += sorted(
+        domain_dir.rglob(f"*{UMF_YAML_SUFFIX}"), key=lambda path: path.parts
+    )
     return candidates
 
 
@@ -158,7 +161,7 @@ def find_domain_dirs(root: Path) -> list[Path]:
     dirs: list[Path] = []
     if (root / DOMAIN_FILENAME).is_file():
         return [root]
-    for child in sorted(root.iterdir()):
+    for child in sorted(root.iterdir(), key=lambda path: path.parts):
         if child.is_dir() and (child / DOMAIN_FILENAME).is_file():
             dirs.append(child)
     return dirs

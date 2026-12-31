@@ -87,7 +87,7 @@ class DependencyResolver:
             )
             raise FileNotFoundError(msg)
 
-        with open(pipeline_yaml) as f:
+        with open(pipeline_yaml, encoding="utf-8") as f:
             data = yaml.safe_load(f)
 
         try:

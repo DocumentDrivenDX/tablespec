@@ -377,7 +377,7 @@ class UMFLoader:
 
         """
         try:
-            with file_path.open() as f:
+            with file_path.open(encoding="utf-8") as f:
                 data = json.load(f)
         except FileNotFoundError:
             msg = f"JSON file not found: {file_path}"
@@ -437,7 +437,7 @@ class UMFLoader:
         # Load table.yaml
         table_file = dir_path / "table.yaml"
         try:
-            with table_file.open() as f:
+            with table_file.open(encoding="utf-8") as f:
                 umf_data = load_yaml(f) or {}
         except FileNotFoundError:
             msg = f"Missing table.yaml in {dir_path}"
@@ -450,11 +450,11 @@ class UMFLoader:
         # Try new filename first, then fall back to old filename
         cross_validations: dict = {}
         try:
-            with validation_rules_file.open() as f:
+            with validation_rules_file.open(encoding="utf-8") as f:
                 cross_validations = load_yaml(f) or {}
         except FileNotFoundError:
             try:
-                with cross_val_file.open() as f:
+                with cross_val_file.open(encoding="utf-8") as f:
                     cross_validations = load_yaml(f) or {}
                 # Backward compatibility: Support old filename but emit warning
                 import warnings
@@ -482,7 +482,7 @@ class UMFLoader:
         # Load pending_validations.yaml if it exists
         pending_val_file = dir_path / "pending_validations.yaml"
         try:
-            with pending_val_file.open() as f:
+            with pending_val_file.open(encoding="utf-8") as f:
                 pending_validations = load_yaml(f) or {}
             # Merge pending expectations with table validations
             if pending_validations and "validation_rules" not in umf_data:
@@ -498,7 +498,7 @@ class UMFLoader:
         # Load quality_checks.yaml if it exists (post-ingestion quality checks)
         quality_checks_file = dir_path / "quality_checks.yaml"
         try:
-            with quality_checks_file.open() as f:
+            with quality_checks_file.open(encoding="utf-8") as f:
                 quality_checks_data = load_yaml(f) or {}
             if quality_checks_data:
                 umf_data["quality_checks"] = quality_checks_data
@@ -508,7 +508,7 @@ class UMFLoader:
         # Load expectations.yaml if it exists (unified expectation suite, ADR-005)
         expectations_file = dir_path / "expectations.yaml"
         try:
-            with expectations_file.open() as f:
+            with expectations_file.open(encoding="utf-8") as f:
                 expectations_data = load_yaml(f) or {}
             if expectations_data:
                 umf_data["expectations"] = expectations_data
@@ -525,9 +525,9 @@ class UMFLoader:
         derivations = None
 
         # Sort column files for consistent ordering
-        column_files = sorted(columns_dir.glob("*.yaml"))
+        column_files = sorted(columns_dir.glob("*.yaml"), key=lambda path: path.parts)
         for column_file in column_files:
-            with column_file.open() as f:
+            with column_file.open(encoding="utf-8") as f:
                 column_data = load_yaml(f) or {}
 
             # Extract base column metadata
@@ -644,7 +644,7 @@ class UMFLoader:
         sorted_data = self._sort_recursive(data)
 
         # Write with indentation for readability
-        with file_path.open("w") as f:
+        with file_path.open("w", encoding="utf-8") as f:
             json.dump(sorted_data, f, indent=2, default=str)
 
     def load_document(self, path: str | Path):
@@ -670,7 +670,7 @@ class UMFLoader:
         document = from_legacy(self._load_column_centric(path, raw=True))
         files = {
             file.relative_to(path).as_posix(): file.read_text(encoding="utf-8")
-            for file in sorted(path.rglob("*"))
+            for file in sorted(path.rglob("*"), key=lambda path: path.parts)
             if file.is_file()
         }
         return retain_sources(document, files)

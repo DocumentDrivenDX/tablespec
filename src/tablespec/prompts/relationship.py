@@ -18,11 +18,11 @@ def generate_relationship_prompt(umf_dir: Path, lookup_dir: Path) -> str:
     lookup_tables = {}
 
     # Load main data tables
-    umf_files = sorted(umf_dir.glob("*.umf.yaml"))
+    umf_files = sorted(umf_dir.glob("*.umf.yaml"), key=lambda path: path.parts)
     filtered_count = 0
     for umf_file in umf_files:
         try:
-            with umf_file.open() as f:
+            with umf_file.open(encoding="utf-8") as f:
                 umf_data = yaml.safe_load(f)
 
             # Skip generated tables (they are outputs, not relationship sources)
@@ -38,10 +38,12 @@ def generate_relationship_prompt(umf_dir: Path, lookup_dir: Path) -> str:
 
     # Load lookup tables if they exist
     if lookup_dir.exists():
-        lookup_files = sorted(lookup_dir.glob("*.lookup.yaml"))
+        lookup_files = sorted(
+            lookup_dir.glob("*.lookup.yaml"), key=lambda path: path.parts
+        )
         for lookup_file in lookup_files:
             try:
-                with lookup_file.open() as f:
+                with lookup_file.open(encoding="utf-8") as f:
                     lookup_data = yaml.safe_load(f)
 
                 table_name = lookup_data["table_name"]

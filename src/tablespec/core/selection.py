@@ -120,7 +120,7 @@ def _load_umfs_by_table(directory: Path) -> dict[str, UMF]:
             (the pairing across snapshots would be ambiguous).
     """
     by_table: dict[str, UMF] = {}
-    for path in sorted(directory.glob("*.umf.yaml")):
+    for path in sorted(directory.glob("*.umf.yaml"), key=lambda path: path.parts):
         umf = load_umf_from_yaml(path)
         if umf.table_name in by_table:
             msg = (

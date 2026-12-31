@@ -146,6 +146,7 @@ class DbtRunner:
             capture_output=True,
             text=True,
             check=False,
+            encoding="utf-8",
         )
         return DbtRunResult(
             success=proc.returncode == 0,

@@ -62,7 +62,7 @@ def export(
             metadata = get_run_domain_pack(config).metadata or {}
             presets = metadata.get("scale_presets")
             if scale_config:
-                presets = yaml.safe_load(scale_config.read_text())
+                presets = yaml.safe_load(scale_config.read_text(encoding="utf-8"))
             if presets and scale in presets:
                 config.relationship_distributions = {
                     name: edge.get("distribution", "skewed")
@@ -156,7 +156,7 @@ def load(
             overrides[name] = int(value)
         distributions = {}
         if scale_config:
-            presets = yaml.safe_load(scale_config.read_text())
+            presets = yaml.safe_load(scale_config.read_text(encoding="utf-8"))
             distributions = {
                 name: edge.get("distribution", "skewed")
                 for name, edge in presets[scale]["children"].items()

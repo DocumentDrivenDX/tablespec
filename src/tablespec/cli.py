@@ -454,14 +454,17 @@ def batch_convert(
     # Find files to convert
     if target_format == UMFFormat.SPLIT:
         # Converting TO split: find JSON files
-        files = sorted(source_dir.rglob(pattern))
+        files = sorted(source_dir.rglob(pattern), key=lambda path: path.parts)
         # Also add .json files if pattern doesn't match them
         if "json" not in pattern:
             json_files = list(source_dir.rglob("*.umf.json"))
             files = sorted(set(files) | set(json_files))
     else:
         # Converting TO JSON: find split directories (have table.yaml)
-        files = sorted({d.parent for d in source_dir.rglob("table.yaml")})
+        files = sorted(
+            {d.parent for d in source_dir.rglob("table.yaml")},
+            key=lambda path: path.parts,
+        )
 
     if not files:
         console.print("[yellow]Warning:[/yellow] No files found matching pattern")
@@ -626,7 +629,10 @@ def emit(
         loader = UMFLoader()
         if source.is_dir() and not (source / "schema.yaml").exists():
             # A directory of tables -> emit a multi-table project.
-            umfs = [loader.load(p.parent) for p in sorted(source.rglob("table.yaml"))]
+            umfs = [
+                loader.load(p.parent)
+                for p in sorted(source.rglob("table.yaml"), key=lambda path: path.parts)
+            ]
             if not umfs:
                 # Fall back to treating it as a single split-format table dir.
                 umfs = [loader.load(source)]

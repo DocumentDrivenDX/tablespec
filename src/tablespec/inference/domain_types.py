@@ -124,7 +124,7 @@ class DomainTypeRegistry:
             raise FileNotFoundError(msg)
 
         try:
-            with registry_file.open() as f:
+            with registry_file.open(encoding="utf-8") as f:
                 data = yaml.safe_load(f)
                 self.domain_types = data.get("domain_types", {})
                 self.logger.debug(

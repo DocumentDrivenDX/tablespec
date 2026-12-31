@@ -32,7 +32,9 @@ def plan_counts(
     """Resolve counts from configured parent edges and explicit overrides."""
     if preset_path is not None or presets is None:
         presets = yaml.safe_load(
-            (preset_path or Path(__file__).with_name("scales.yaml")).read_text()
+            (preset_path or Path(__file__).with_name("scales.yaml")).read_text(
+                encoding="utf-8"
+            )
         )
     if not isinstance(presets, dict):
         raise ValueError("Scale configuration must be a mapping")
